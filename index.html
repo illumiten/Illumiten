@@ -179,12 +179,16 @@ html.rv-on .rv.in{opacity:1;transform:none;filter:blur(0)}
 @media(min-width:720px){.sub{text-align:center;text-wrap:balance}}
 
 /* ---- round 7: larger tagline with a slow shine that sweeps left to right ---- */
-.hero .label{font-size:clamp(.9rem, 3.4vw, 1.3rem);letter-spacing:.22em;text-indent:.22em;font-weight:500;text-wrap:balance;margin:0 0 1.3rem;
+.hero .label{font-size:clamp(.9rem,3.4vw,1.3rem);letter-spacing:.22em;text-indent:.22em;font-weight:500;text-wrap:balance;margin:0 0 1.3rem;
 background:linear-gradient(100deg,#868686 0%,#868686 40%,#ffffff 50%,#868686 60%,#868686 100%);background-size:250% 100%;background-position:100% 0;
 -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 @media(min-width:720px){.hero .label{letter-spacing:.3em;text-indent:.3em}}
 @media(prefers-reduced-motion:no-preference){.hero .label{animation:glint 4s linear infinite}}
 @keyframes glint{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ---- round 8: slightly smaller tagline; intro text centred on every screen ---- */
+.hero .label{font-size:clamp(.82rem,3vw,1.1rem)}
+.sub{text-align:center;text-wrap:balance}
 </style></head><body>
 <div class="frame" aria-hidden="true"></div>
 <div class="scroller" id="sc">
