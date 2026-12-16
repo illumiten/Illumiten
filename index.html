@@ -189,6 +189,16 @@ background:linear-gradient(100deg,#868686 0%,#868686 40%,#ffffff 50%,#868686 60%
 /* ---- round 8: slightly smaller tagline; intro text centred on every screen ---- */
 .hero .label{font-size:clamp(.82rem,3vw,1.1rem)}
 .sub{text-align:center;text-wrap:balance}
+
+/* ---- round 9: option descriptions, wait subline ---- */
+.opt strong{color:var(--ink);font-weight:600;letter-spacing:.02em}
+.od{display:block;color:var(--mute);font-size:.92rem;line-height:1.5;margin-top:.2rem}
+#wait-sub{margin:.1rem 0 0}
+
+/* ---- round 10: centred panel heading on every screen, roomier input on mobile ---- */
+.panel h2,.panel label{text-align:center}
+.panel textarea{min-height:11rem}
+@media(min-width:720px){.panel textarea{min-height:9.5rem}}
 </style></head><body>
 <div class="frame" aria-hidden="true"></div>
 <div class="scroller" id="sc">
@@ -204,7 +214,7 @@ background:linear-gradient(100deg,#868686 0%,#868686 40%,#ffffff 50%,#868686 60%
       <p class="sub">Turn your initial question into a clear, structured research plan. Illumiten helps you decide what to investigate, where to focus and how to approach your research in depth.</p>
     <form id="start-form" class="panel">
       <h2>Enter your question</h2><label for="topic">What do you want to find out?</label>
-      <textarea id="topic" maxlength="500" rows="4" required placeholder="For example: how did Roman roads affect trade?"></textarea>
+      <textarea id="topic" maxlength="500" rows="4" required placeholder="For example: How does the information we consume shape what we believe to be true?"></textarea>
       <button type="submit">Build my roadmap</button>
     </form>
   </div></section>
@@ -251,7 +261,7 @@ background:linear-gradient(100deg,#868686 0%,#868686 40%,#ffffff 50%,#868686 60%
 <div id="v-tool" hidden><div class="wrap tool">
   <p><a href="#" id="leave">Back to start</a></p>
   <div id="err" role="alert" hidden><p id="err-msg"></p><button type="button" id="err-retry">Retry</button></div>
-  <section class="scr" id="s-wait" hidden><h2 tabindex="-1">Working on it</h2><ol class="proc" id="proc" role="status" aria-live="polite"></ol><p class="mute">This can take a few seconds to a minute.</p></section>
+  <section class="scr" id="s-wait" hidden><h2 tabindex="-1" id="wait-title">Working on it</h2><p id="wait-sub" class="mute"></p><ol class="proc" id="proc" role="status" aria-live="polite"></ol><p class="mute">This can take a few seconds to a minute.</p></section>
   <section class="scr" id="s-fail" hidden><h2 tabindex="-1">That did not work</h2><p>Use Retry above, or go back and edit your question.</p></section>
   <section class="scr" id="s-clarify" hidden><h2 tabindex="-1">A question to sharpen your investigation</h2><p id="q-why" class="mute"></p>
     <form id="q-form"><fieldset><legend id="q-text"></legend><div id="q-options"></div>
@@ -301,32 +311,337 @@ background:linear-gradient(100deg,#868686 0%,#868686 40%,#ffffff 50%,#868686 60%
 </div>
 <script>window.ILLUMITEN_WORKER_URL = "mock://preview";
 (function () {
-  var left = 5;
-  var T = function (t, c, i, e, m, u) { return { title: t, contribution: c, investigate: i, evidence: e, methods: m, uncertainty: u }; };
-  var INTENT = { centralQuestion: "How did the Roman road network change the movement of goods and trade inside the empire?", intendedOutcome: "Understand how much roads, compared with other factors, shaped trade patterns.", included: ["Growth of the road network", "Cost and speed of overland transport", "Comparison with sea and river routes"], excluded: [{ topic: "Military campaigns", reason: "only where they affected trade" }, { topic: "Road engineering detail", reason: "only where it affects cost and durability" }] };
-  var RM = { overview: "This roadmap starts with what the road network was, moves to what moving goods actually cost, then tests how much roads changed trade compared with other routes.", stages: [
-    { title: "Establish the road network", purpose: "Know what existed, when, and where it led.", topics: [
-      T("Phases of road building", "Shows when trade could first have benefited.", ["When were the main trunk roads built?", "Which regions were connected last?"], ["Milestone inscriptions", "Archaeological road surveys"], ["Build a dated timeline", "Compare regional survey results"], ["Dating of many roads is approximate"]),
-      T("Who used the roads", "Separates state traffic from commercial traffic.", ["What share of traffic was official?", "Which goods travelled overland?"], ["Legal texts on the state post", "Finds of traded goods along routes"], ["Sort evidence by user type", "Map find locations against roads"], [])] },
-    { title: "Measure the cost of moving goods", purpose: "Trade follows cost, so costs come before conclusions.", topics: [
-      T("Overland versus water transport", "The central comparison for judging the roads' effect.", ["How did cost per distance differ?", "Which goods justified overland travel?"], ["Price lists", "Estimates of cargo capacity"], ["Reconstruct sample journeys", "Check estimates against several scholars"], ["Scholars disagree on the size of the cost gap"])] },
-    { title: "Test the effect on trade", purpose: "Check whether roads changed trade or just followed it.", topics: [
-      T("Changes in regional trade patterns", "Directly tests the central question.", ["Did trade grow after roads arrived?", "Were roads built where trade already existed?"], ["Distribution of pottery and coins", "Settlement growth along roads"], ["Compare areas with and without early roads", "Look for other explanations"], ["Cause and effect is hard to separate"])] }],
-    supplementary: [T("Roads and the spread of ideas", "Adds context, but is not needed to answer the trade question.", ["Did ideas follow the same routes as goods?"], ["Spread of religious cults"], ["Compare maps of goods and cults"], [])],
-    disputes: ["How large was long-distance overland trade compared with sea trade?", "Did roads create trade or follow it?"], scopeNotes: ["Military use may need a brief look if state supply shaped route choice."] };
-  window.__S={I:INTENT,R:RM};var real = window.fetch;
-  window.fetch = function (url, opts) {
-    if (String(url).indexOf("mock://") !== 0) return real.apply(this, arguments);
-    var b = JSON.parse(opts.body), out;
-    if (b.action === "clarify") {
-      if (b.mode === "rephrase") out = Object.assign({ type: "summary" }, INTENT, { centralQuestion: b.rephrase });
-      else if (b.mode === "more" || b.turns.length === 0) out = { type: "question", why: "Your topic could mean several different investigations.", question: "Which aspect of Roman roads matters most to you?", options: ["Trade and the economy", "Military movement", "How the roads were built", "Daily life and travel"] };
-      else out = Object.assign({ type: "summary" }, INTENT);
-    } else if (b.action === "roadmap") out = RM;
-    else out = /different|new subject/i.test(b.instruction) ? { type: "question_change", explanation: "Your request moves from Roman trade to a different subject, so the central question would change.", proposedIntent: Object.assign({}, INTENT, { centralQuestion: "How did the Roman road network affect the spread of ideas and religions?", intendedOutcome: "Understand whether roads helped new ideas spread." }) } : { type: "roadmap", intent: INTENT, roadmap: RM };
-    left = Math.max(0, left - 1);
-    return new Promise(function (res) { setTimeout(function () { res(new Response(JSON.stringify({ ok: true, data: out, remaining: left }), { status: 200 })); }, b.action === "clarify" ? 3600 : 8500); });
-  };
+var SAMPLE_Q = "How does the information we consume shape what we believe to be true?";
+var CLARIFY = { type: "question", why: "Your question could lead to several different investigations.", question: "Which aspect of the relationship between information and belief interests you most?" };
+var L = function (s) { return s.split("|"); };
+var PW = [];
+
+PW[0] = { k: "Psychology of belief", d: "How people form beliefs, process information and change their minds.",
+q: "How do cognitive biases and information-processing mechanisms influence the formation, persistence and revision of personal beliefs?",
+o: "Develop a theoretically informed understanding of how individuals interpret new information through existing cognitive frameworks, why certain beliefs resist contradictory evidence, and under what conditions people revise their views.",
+i: "Belief formation and cognitive processing.|Prior knowledge and existing belief structures.|Confirmation bias and selective exposure.|Motivated reasoning.|Memory, attention and information interpretation.|Belief perseverance.|Cognitive dissonance and belief revision.|Conditions that facilitate or inhibit changes in belief.",
+x: "Large-scale media ownership and institutional power, except where they provide relevant contextual influences.|Detailed platform engineering.|Clinical diagnosis or treatment of psychological conditions.|The general political consequences of misinformation.",
+pr: ["Locating belief formation within cognitive psychology", "Choosing theoretical frameworks: schema, Bayesian and dual-process", "Sequencing the stages from foundations to belief revision", "Matching experimental and longitudinal evidence to each stage", "Setting the analytical challenges, such as belief versus stated opinion", "Assembling the roadmap"],
+ov: L("This investigation examines how people construct, maintain and revise beliefs when exposed to new information.|It begins by distinguishing belief formation from the mere acquisition of information. People do not process information as neutral recipients: prior knowledge, expectations, attention, memory, identity and cognitive shortcuts can influence how information is interpreted.|The investigation moves from foundational theories of cognition to mechanisms of biased information processing, then examines belief persistence and the conditions under which beliefs change.|A central analytical challenge is distinguishing a genuine change in belief from a temporary change in expressed opinion or confidence.|The research should also consider the limitations of laboratory experiments, self-reported attitudes and retrospective explanations of belief formation."),
+st: [
+{ t: "Establish the psychological foundations of belief formation", p: "Establish what psychological research means by belief, how beliefs differ from knowledge and attitudes, and how information is processed into judgements.",
+  r: "How is belief formation conceptualised in cognitive psychology?|What roles do prior knowledge, expectations and attention play in interpreting new information?|How do people evaluate information when they lack complete knowledge?|How should belief, confidence, knowledge and opinion be distinguished?",
+  th: "Cognitive information-processing approaches.|Schema theory.|Bayesian approaches to belief updating.|Heuristics and bounded rationality.|Dual-process approaches to reasoning.", tn: "Compare the explanatory strengths and limitations of these approaches. Do not treat any single framework as a complete account of human reasoning.",
+  ev: "Foundational cognitive psychology research.|Experimental studies of information processing.|Research on judgement and decision-making.|Studies measuring confidence, belief and information interpretation.",
+  h: "Build a conceptual framework distinguishing the stages between exposure, interpretation, judgement and belief formation.|Identify how different studies operationalise the concept of belief.",
+  a: "People may report confidence without possessing accurate knowledge. Consider how researchers distinguish subjective conviction from evidential accuracy." },
+{ t: "Examine cognitive bias and selective information processing", p: "Investigate why people may interpret identical information differently and why existing beliefs can influence the evaluation of new evidence.",
+  r: "How does confirmation bias influence information search and interpretation?|How does motivated reasoning affect the evaluation of contradictory evidence?|How do selective exposure and attention influence what people encounter?|Under what conditions does cognitive dissonance lead to belief adjustment or resistance?",
+  th: "Confirmation bias.|Motivated reasoning.|Selective exposure.|Cognitive dissonance theory.|Directional and accuracy motivations.|Cognitive consistency approaches.",
+  ev: "Controlled experiments.|Meta-analyses and systematic reviews.|Studies comparing prior attitudes with subsequent information evaluation.|Research on political and non-political belief formation.",
+  h: "Compare experimental designs, participant populations and operational definitions.|Distinguish between selecting information that supports an existing belief and interpreting ambiguous information in a belief-consistent manner.",
+  a: "Avoid treating confirmation bias as a universal explanation. Examine evidence of conditions in which people actively seek contradictory information or update beliefs." },
+{ t: "Explain belief persistence and resistance to change", p: "Understand why beliefs can remain stable even when individuals encounter new or contradictory information.",
+  r: "What explains belief perseverance?|How does repeated exposure influence perceived familiarity and credibility?|How do memory and retrospective reconstruction influence belief?|Why might corrections fail to eliminate the influence of previously encountered information?|How do identity and emotional investment contribute to belief persistence?",
+  th: "Belief perseverance.|Illusory truth effects.|Source-monitoring processes.|Cognitive dissonance.|Identity-protective cognition.|Motivated reasoning.",
+  ev: "Repeated-exposure experiments.|Studies of correction and retraction.|Research on memory and source attribution.|Longitudinal studies of attitude and belief stability.",
+  h: "Compare immediate and delayed measurements of belief.|Examine whether repetition, source credibility and emotional relevance have independent or interacting effects.",
+  a: "Distinguish belief persistence from simple memory persistence. Remembering a statement does not necessarily mean believing it." },
+{ t: "Investigate conditions that produce belief revision", p: "Determine when, why and how people revise beliefs in response to new information.",
+  r: "What characteristics of evidence encourage belief revision?|How does source credibility affect acceptance of contradictory information?|Does presenting explanations or alternative causal accounts improve belief updating?|How do social trust and perceived group consensus affect revision?|Are belief changes sustained over time?",
+  th: "Bayesian belief updating.|Cognitive flexibility.|Epistemic vigilance.|Persuasion and attitude-change models.|Trust and source evaluation.",
+  ev: "Longitudinal experiments.|Studies of corrections and explanations.|Research on confidence calibration.|Evidence comparing information-only interventions with interventions addressing prior misconceptions.",
+  h: "Compare studies measuring belief change immediately and over longer periods.|Assess the quality of outcome measures and the extent to which findings generalise beyond experimental settings." },
+{ t: "Integrate the psychological explanation", p: "Bring together belief formation, biased processing, persistence and revision into a coherent explanatory account.",
+  r: "Which mechanisms have the strongest explanatory support?|How do cognitive, emotional and social influences interact?|What conditions make belief revision more likely?|What cannot be explained by individual cognitive processes alone?",
+  es: "Develop a model showing how information exposure interacts with prior beliefs, cognitive processing, memory, identity and trust.|Identify where evidence supports causal relationships and where it only establishes associations.",
+  u: "How stable are experimental findings in everyday environments?|How much do individual differences matter?|Can cognitive interventions produce lasting changes?|How do social and technological environments modify individual psychological mechanisms?" }
+],
+cx: L("Stage 1 to Stage 2: the definitions of belief and confidence from Stage 1 tell you what the bias studies in Stage 2 are actually measuring.|Stage 2 to Stage 3: once you know how people process information selectively, you can ask why those interpretations then resist correction.|Stage 3 to Stage 4: the reasons beliefs persist define the conditions a successful revision would have to overcome.|Stages 1 to 4 to Stage 5: each stage supplies one part of the explanatory model, and Stage 5 tests whether the parts fit together."),
+sup: [["Developmental differences in belief formation", "Shows whether the mechanisms in the essential stages operate differently across age.", "How children, adolescents and adults differ in evaluating and revising information."], ["Emotional influences on information evaluation", "Adds the role of affect to the motivated-reasoning and persistence stages.", "How emotion changes attention, memory and acceptance of claims."], ["Cultural differences in reasoning", "Tests how far the evidence generalises beyond the populations most often studied.", "Cross-cultural replications and differences in reasoning styles."], ["Metacognition and confidence calibration", "Deepens Stage 1 and Stage 4 by examining how well people know what they know.", "Calibration studies and links between confidence and accuracy."]] };
+
+PW[1] = { k: "Media and public perception", d: "How news, journalism and media narratives influence what society accepts as true.",
+q: "Through what mechanisms does news framing influence public perceptions and interpretations of social and political issues?",
+o: "Evaluate how journalistic selection, framing, narrative construction and source presentation contribute to public interpretations, while distinguishing media effects from prior attitudes, interpersonal communication and wider social conditions.",
+i: "Framing theory.|Agenda-setting and priming.|News selection and representation.|Language and narrative construction.|Source credibility and journalistic authority.|Audience interpretation.|Differences between media outlets and formats.|The relationship between media exposure and public attitudes.",
+x: "Detailed psychological research into individual cognition, except where needed to explain audience responses.|Technical analysis of recommendation algorithms.|A general history of journalism.|The assumption that media exposure automatically changes public opinion.",
+pr: ["Distinguishing agenda-setting, framing and priming", "Defining how news frames will be identified and compared", "Separating media content from audience interpretation", "Planning comparisons across outlets and formats", "Guarding against reverse causality and self-selection", "Assembling the roadmap"],
+ov: L("This investigation examines how journalism and media communication contribute to the way people interpret public issues.|It distinguishes the selection of issues for public attention from the framing of those issues and from the interpretive processes through which audiences construct meaning.|The roadmap moves from foundational media-effects theories to the mechanisms of framing, then examines audience reception, variation across media environments and the methodological challenges involved in attributing changes in public perception to media exposure.|A central concern is that media influence does not operate independently of prior attitudes, social identity, interpersonal communication or political context."),
+st: [
+{ t: "Establish the theoretical foundations of media influence", p: "Define the major ways media can influence public attention and interpretation.",
+  r: "How do agenda-setting, framing and priming differ?|What is the distinction between issue salience and issue interpretation?|How have theories of media effects developed beyond simple stimulus-response models?|How do audience characteristics influence media effects?",
+  th: "Agenda-setting theory.|Framing theory.|Priming.|Cultivation approaches.|Selective exposure.|Active audience and reception theories.",
+  ev: "Foundational communication research.|Experimental media-effects studies.|Surveys of public opinion and media consumption.|Comparative studies of different media environments.",
+  h: "Create a conceptual comparison of the theories and identify what each predicts and measures." },
+{ t: "Examine framing and narrative construction", p: "Investigate how the presentation of an issue can influence interpretation even when the underlying subject remains unchanged.",
+  r: "How does the selection of facts influence a news frame?|How do headlines, images, terminology and narrative structure shape interpretation?|How are responsibility and causation attributed?|How do episodic and thematic framing differ?|How do competing outlets construct different accounts of the same event?",
+  th: "Frame-building.|Frame-setting.|Episodic and thematic framing.|Attribution theory.|Narrative and discourse analysis.",
+  ev: "News articles and broadcasts.|Comparative media content studies.|Experimental framing research.|Studies of audience interpretation.",
+  h: "Select a clearly bounded public issue and compare its representation across a defined sample of outlets.|Develop a transparent coding framework for frames, sources, emphasis and causal attribution." },
+{ t: "Examine audience interpretation and public opinion", p: "Investigate how audiences receive, interpret and potentially incorporate media representations into their understanding.",
+  r: "Do different audiences interpret the same framing differently?|How do prior political attitudes and personal experiences affect reception?|What is the relationship between repeated coverage and perceived issue importance?|Under what circumstances does media framing change attitudes rather than merely reinforce existing views?",
+  th: "Reception theory.|Selective exposure.|Political communication.|Persuasion and attitude change.|Social identity approaches.",
+  ev: "Audience surveys.|Experiments.|Focus groups.|Panel studies.|Qualitative audience research.",
+  h: "Distinguish media exposure, attention, comprehension, interpretation and attitude change.|Assess whether the studies establish causation or only correlation." },
+{ t: "Compare media environments and competing explanations", p: "Understand whether media influence varies across outlets, formats and social contexts.",
+  r: "How do differences between traditional journalism and digital news affect framing?|How do source diversity and media fragmentation influence public interpretation?|What roles do interpersonal discussion and social identity play?|How do political and cultural contexts modify media effects?",
+  ev: "Comparative cross-platform studies.|Cross-national media research.|Longitudinal opinion studies.|Media ownership and institutional research.",
+  h: "Compare carefully defined contexts rather than treating all media environments as equivalent.",
+  a: "Do not attribute changes in public opinion to media framing without considering reverse causality, political events and audience self-selection." },
+{ t: "Synthesize the relationship between media framing and public perception", p: "Evaluate what media framing can plausibly explain and where its influence is limited.",
+  r: "Which framing mechanisms have the strongest empirical support?|How do exposure and audience interpretation interact?|Under what circumstances do competing frames produce different outcomes?|What evidence is needed to distinguish media effects from wider social influences?",
+  es: "Develop a reasoned account of how media selection and framing interact with audience characteristics and broader communication environments.",
+  u: "How durable are framing effects?|Do digital media create fundamentally different framing dynamics?|How representative are experimental findings of everyday news consumption?|How can researchers measure public perception reliably?" }
+],
+cx: L("Stage 1 to Stage 2: the theories from Stage 1 tell you which aspect of coverage to look for when you analyse frames in Stage 2.|Stage 2 to Stage 3: the frames you identify become the stimulus you then trace through audience interpretation.|Stage 3 to Stage 4: what you learn about audiences gives you the variables to compare across outlets, formats and contexts.|Stage 4 to Stage 5: the competing explanations you tested set the limits of what the synthesis can claim."),
+sup: [["Political economy of news", "Explains how ownership and funding shape which frames are available.", "Ownership structures and their documented links to coverage."], ["Journalism ethics", "Clarifies the professional norms that govern selection and framing.", "Codes of practice and how they are applied in practice."], ["Visual framing and photojournalism", "Extends framing analysis beyond text to images.", "How images and captions carry interpretation."], ["Trust in journalism and institutional credibility", "Shows how audience trust conditions whether frames are accepted.", "Trust surveys and links between trust and reception."]] };
+
+PW[2] = { k: "Digital platforms and algorithms", d: "How social media, recommendation systems and personalised information shape our understanding of the world.",
+q: "How do personalised recommendation systems shape users' exposure to information, and what are the implications for their understanding of social and political reality?",
+o: "Critically examine the relationship between algorithmic selection, information exposure, user behaviour and perceived reality, assessing the evidence for filter bubbles, echo chambers and information fragmentation.",
+i: "Personalisation and recommendation systems.|Algorithmic selection and ranking.|Engagement-based distribution.|Selective exposure and user choice.|Filter bubbles and echo chambers.|Information diversity.|Platform design and information visibility.|Individual and collective consequences.",
+x: "Detailed software engineering or reverse engineering of proprietary algorithms.|General misinformation research unrelated to platform-mediated exposure.|The entire history of social media.|Treating filter bubbles or algorithmic radicalisation as universally established effects.",
+pr: ["Separating platform design, user choice and social networks", "Mapping how recommendation systems rank and personalise", "Defining exposure, availability and attention", "Weighing the evidence for filter bubbles and echo chambers", "Checking what platform data can and cannot show", "Assembling the roadmap"],
+ov: L("This investigation examines the relationship between personalised information distribution and users' understanding of the world.|It distinguishes platform recommendation mechanisms from user choice and from the wider social networks through which information circulates.|The roadmap begins with the conceptual and technical foundations of recommendation systems, examines the mechanisms through which they shape information exposure, investigates the evidence for filter bubbles and echo chambers, and evaluates the consequences for knowledge diversity and perceived reality.|The central methodological challenge is that platform exposure is difficult to isolate from user preferences, social networks and external events."),
+st: [
+{ t: "Establish how personalised information environments operate", p: "Understand the main principles behind recommendation, ranking and personalisation.",
+  r: "What objectives do recommendation systems optimise?|How do collaborative filtering, content-based approaches and ranking systems differ?|How do user interactions influence subsequent recommendations?|What is the relationship between engagement optimisation and information diversity?|How should personalisation be distinguished from editorial selection?",
+  th: "Recommender systems research.|Selective exposure.|Information retrieval.|Attention economy.|Human-computer interaction.",
+  ev: "Peer-reviewed computer science research.|Platform transparency documentation.|Human-computer interaction studies.|Independent audits where available.",
+  h: "Build a conceptual account of the relationship between user behaviour, platform objectives and content distribution.|Do not claim access to proprietary algorithms or internal platform data unless such access is actually available." },
+{ t: "Examine algorithmic selection and information exposure", p: "Investigate how personalisation may change the range and composition of information encountered by users.",
+  r: "How does personalisation affect source diversity?|Does algorithmic ranking increase exposure to similar viewpoints?|How do explicit user choices interact with automated recommendations?|How does the design of engagement systems affect information visibility?|How do different platforms produce different exposure patterns?",
+  th: "Selective exposure theory.|Information diversity.|Algorithmic gatekeeping.|Network homophily.|Attention allocation.",
+  ev: "Audit studies.|Platform experiments.|Browser-based observational studies.|Data donation research.|Comparative recommendation-system studies.",
+  h: "Distinguish actual exposure from potential availability.|Where possible, compare personalised and non-personalised information environments." },
+{ t: "Evaluate filter bubbles and echo chambers", p: "Assess whether algorithmic personalisation actually produces meaningful isolation from alternative viewpoints.",
+  r: "What is the difference between a filter bubble and an echo chamber?|How are these concepts operationalised in research?|How much information diversity do users encounter?|Do homophilous social networks have a greater effect than recommendation algorithms?|Do users actively seek opposing information?",
+  th: "Homophily.|Selective exposure.|Network theory.|Public sphere theory.|Political polarisation research.",
+  ev: "Network analyses.|Cross-platform studies.|Longitudinal exposure data.|Survey and behavioural studies.|Research that challenges the filter-bubble hypothesis.",
+  h: "Compare studies using different definitions of exposure diversity and ideological similarity.|Examine whether the research distinguishes algorithmic effects from user selection and network structure.",
+  a: "Critical requirement: do not assume that filter bubbles are universal or that personalisation necessarily causes political polarisation." },
+{ t: "Investigate implications for understanding and public knowledge", p: "Explore how information environments may influence perceived consensus, awareness of alternative explanations and confidence in knowledge claims.",
+  r: "Does exposure to homogeneous information alter perceptions of social consensus?|How does source diversity relate to confidence and understanding?|Can recommendation systems affect perceived importance of issues?|What is the relationship between information fragmentation and shared public knowledge?",
+  th: "Epistemic diversity.|Social epistemology.|Public sphere theory.|Group polarisation.|Collective intelligence.",
+  ev: "Studies of opinion diversity.|Research on political knowledge.|Survey and experimental findings.|Comparative platform studies.",
+  h: "Distinguish the effects of exposure diversity from actual knowledge acquisition and attitude change." },
+{ t: "Evaluate methodological limitations and synthesise findings", p: "Assess the quality of existing evidence and identify what can legitimately be concluded about algorithmic influence.",
+  r: "How representative are available platform datasets?|What are the limitations of platform audits?|How does algorithmic opacity affect reproducibility?|Can observational studies distinguish recommendation effects from user preferences?|What research designs could establish stronger causal evidence?",
+  es: "Develop an evidence-based explanation of how platform design, personal choice and social networks interact to shape information exposure.",
+  u: "How do recommendation systems change over time?|How can researchers study proprietary systems?|What counts as meaningful information diversity?|How should individual exposure be connected to collective epistemic consequences?" }
+],
+cx: L("Stage 1 to Stage 2: understanding what recommendation systems optimise tells you which exposure patterns to expect and test.|Stage 2 to Stage 3: measured exposure is the evidence you need before claiming a filter bubble or echo chamber exists.|Stage 3 to Stage 4: only effects that survive the Stage 3 scrutiny should be carried forward into claims about public knowledge.|Stage 4 to Stage 5: the limits of platform data decide how strongly any conclusion can be stated."),
+sup: [["Content moderation", "Adds the rules that remove or demote content before it reaches a feed.", "How moderation decisions alter what is visible."], ["Platform governance", "Explains who sets and enforces the conditions under which platforms operate.", "Regulation, transparency duties and oversight."], ["Generative AI and synthetic information", "Considers how synthetic content changes the supply of information.", "Evidence on AI-generated content in feeds."], ["Political advertising and targeted communication", "Separates paid targeting from organic recommendation.", "How targeting differs from ranking in its effects."], ["Digital privacy and data access", "Explains why independent research on platforms is limited.", "Data-access regimes and their consequences for evidence."]] };
+
+PW[3] = { k: "Misinformation and truth", d: "How people distinguish reliable information from misleading claims, and why false information can become widely believed.",
+q: "What cognitive, social and informational mechanisms help explain why people believe and share misinformation, including when credible contradictory evidence is available?",
+o: "Examine the interaction between cognitive processes, trust, social identity, information environments and corrective communication to understand the persistence and circulation of misinformation.",
+i: "Misinformation and disinformation.|Source credibility and trust.|Repetition and familiarity.|Cognitive and emotional influences.|Social identity and group influence.|Motivated reasoning.|Belief persistence.|Corrections and debunking.|Prebunking and media literacy.",
+x: "A general investigation of all political propaganda.|Technical cybersecurity analysis.|A comprehensive history of conspiracy movements.|The assumption that every incorrect belief results from deliberate deception.",
+pr: ["Defining misinformation, disinformation and belief", "Mapping cognitive mechanisms: familiarity, fluency and source cues", "Separating believing a claim from sharing it", "Examining trust and social identity", "Comparing correction and prebunking evidence", "Assembling the roadmap"],
+ov: L("This investigation examines why inaccurate or misleading claims can be accepted, repeated and maintained despite the availability of credible contradictory evidence.|It begins by clarifying the conceptual differences between misinformation, disinformation and related information disorders.|It then moves through cognitive mechanisms, social and identity-based influences, trust and source credibility, before evaluating correction strategies and the conditions under which beliefs can change.|The investigation must avoid assuming that all misinformation is deliberate or that all inaccurate beliefs arise from the same mechanisms."),
+st: [
+{ t: "Define misinformation and the conditions of belief", p: "Establish clear conceptual boundaries and determine what it means to believe, encounter or share misinformation.",
+  r: "How do researchers distinguish misinformation from disinformation?|How is the accuracy of a claim established?|What is the difference between exposure, acceptance, belief and sharing?|How do researchers measure misinformation beliefs?",
+  th: "Information disorder frameworks.|Epistemic vigilance.|Source credibility.|Information verification.|Social epistemology.",
+  ev: "Conceptual and theoretical literature.|Experimental studies.|Survey research.|Studies examining misinformation measurement.",
+  h: "Construct a clear conceptual vocabulary and compare how studies operationalise accuracy and belief." },
+{ t: "Examine cognitive and informational mechanisms", p: "Understand how people process misleading claims and why certain claims can seem credible.",
+  r: "How does repeated exposure influence perceived truth?|What roles do familiarity and processing fluency play?|How does source attribution influence credibility?|How do emotional appeals and uncertainty affect judgement?|How do prior beliefs influence misinformation acceptance?",
+  th: "Illusory truth effect.|Familiarity and processing fluency.|Confirmation bias.|Motivated reasoning.|Memory and source monitoring.|Dual-process reasoning.",
+  ev: "Experimental studies.|Meta-analyses.|Research comparing different message formats.|Studies measuring belief and sharing intentions separately.",
+  h: "Compare studies on repetition, source cues, emotional content and prior beliefs." },
+{ t: "Investigate social identity, trust and information circulation", p: "Examine how interpersonal relationships and social environments influence misinformation acceptance and sharing.",
+  r: "How do group identities influence trust in information?|How do perceived group norms affect sharing?|How does institutional distrust influence credibility judgements?|What roles do social endorsement and community authority play?|Why do people share claims they may not fully believe?",
+  th: "Social identity theory.|Social influence.|Epistemic trust.|Group polarisation.|Network diffusion.",
+  ev: "Social network research.|Surveys.|Experimental sharing studies.|Qualitative interviews.|Research on trust in institutions.",
+  h: "Distinguish believing a claim from sharing it for social, political, emotional or strategic reasons." },
+{ t: "Evaluate corrections and belief-revision interventions", p: "Assess what interventions can reduce false beliefs and improve information evaluation.",
+  r: "When do corrections successfully change beliefs?|Why can corrections fail?|How do explanations compare with simple retractions?|What roles do prebunking and media literacy play?|Are changes sustained over time?",
+  th: "Continued influence effect.|Debunking research.|Prebunking and inoculation theory.|Persuasion and resistance.|Accuracy prompts.",
+  ev: "Randomised controlled trials.|Meta-analyses.|Longitudinal studies.|Studies comparing correction formats.|Evidence on delayed belief measurement.",
+  h: "Compare effect sizes, outcome measures, participant populations and the durability of intervention effects." },
+{ t: "Develop an integrated account of misinformation persistence", p: "Explain how cognitive, social and informational mechanisms interact.",
+  r: "Which mechanisms have the strongest evidence?|How do individual cognition and social context combine?|Under what circumstances does correction work?|Which mechanisms remain poorly understood?",
+  es: "Develop an integrated explanatory model linking exposure, credibility, processing, social reinforcement, belief and sharing.",
+  u: "How do effects differ across cultures and political environments?|How do researchers establish the accuracy of disputed claims?|How much can laboratory findings explain real-world behaviour?|What is the long-term effectiveness of correction interventions?" }
+],
+cx: L("Stage 1 to Stage 2: the definitions fixed in Stage 1 determine which mechanisms count as explaining belief rather than mere exposure.|Stage 2 to Stage 3: individual cognitive mechanisms are then placed in the social settings where claims are trusted and shared.|Stage 3 to Stage 4: the reasons people accept and share claims tell you what a correction has to work against.|Stage 4 to Stage 5: evidence on which corrections last tests the explanatory model you assemble."),
+sup: [["Conspiracy beliefs", "Tests whether the general mechanisms also explain explanatory worldviews.", "How conspiracy thinking relates to trust and identity."], ["Science communication", "Shows how accurate claims are framed to resist distortion.", "Communication practices that support understanding."], ["Public health communication", "Provides high-stakes cases where misinformation has measurable consequences.", "Documented cases and correction attempts."], ["AI-generated misinformation", "Considers how generated content changes scale and plausibility.", "Evidence on the reach and credibility of synthetic claims."], ["Institutional trust and legitimacy", "Adds the background trust that conditions how corrections are received.", "Trust measures and how they relate to acceptance."]] };
+
+PW[4] = { k: "Education and critical thinking", d: "How knowledge, information literacy and education influence our ability to evaluate what we believe.",
+q: "To what extent, and under what conditions, does media and information literacy education improve people's ability to evaluate the credibility and evidential quality of information?",
+o: "Assess the conceptual foundations, educational approaches and empirical evidence concerning the development of information-evaluation skills, distinguishing between knowledge acquisition, demonstrated critical reasoning and sustained behaviour.",
+i: "Media and information literacy.|Critical thinking and epistemic judgement.|Source evaluation.|Lateral reading and verification.|Evidence assessment.|Educational interventions.|Assessment methods.|Differences between age groups and educational contexts.|Transfer of critical thinking skills.",
+x: "General educational attainment unrelated to information evaluation.|Clinical cognitive testing.|Technical development of AI detection systems.|The assumption that teaching media literacy automatically eliminates misinformation.",
+pr: ["Defining information literacy and critical thinking", "Planning how evaluation skills are measured", "Comparing educational interventions and their designs", "Testing whether skills transfer beyond the classroom", "Weighing durability against short-term gains", "Assembling the roadmap"],
+ov: L("This investigation examines whether and how education can improve people's ability to assess information credibility and evaluate evidence.|It distinguishes knowing that misinformation exists from possessing the reasoning skills required to evaluate unfamiliar claims.|The investigation moves from theoretical definitions of literacy and critical thinking to the assessment of information-evaluation skills, then examines educational interventions, their effectiveness and their transfer into everyday information environments.|A central concern is that improved performance in a classroom or controlled test does not necessarily demonstrate lasting changes in real-world information behaviour."),
+st: [
+{ t: "Establish the conceptual foundations of information literacy", p: "Clarify what it means to evaluate information critically.",
+  r: "How do media literacy, information literacy and digital literacy differ?|What constitutes critical thinking in information evaluation?|How should source credibility and evidential quality be assessed?|What is the relationship between information literacy and epistemic judgement?",
+  th: "Information literacy frameworks.|Critical thinking theory.|Epistemic cognition.|Metacognition.|Argument evaluation.",
+  ev: "Educational theory.|Information literacy frameworks.|Research on reasoning and evidence evaluation.|Studies examining information-evaluation competencies.",
+  h: "Construct a framework of the knowledge, skills and dispositions involved in evaluating information." },
+{ t: "Examine how information-evaluation competence is measured", p: "Investigate how researchers assess people's ability to identify credible information.",
+  r: "How is source credibility operationalised?|How can lateral reading be assessed?|How do researchers distinguish factual knowledge from evaluation skills?|What measurement biases affect critical-thinking assessments?|Can performance on one task predict performance in unfamiliar contexts?",
+  th: "Educational assessment.|Performance-based assessment.|Metacognitive monitoring.|Epistemic cognition.",
+  ev: "Validated assessment instruments.|Experimental evaluation tasks.|Educational performance studies.|Research comparing self-reported and observed skills.",
+  h: "Compare assessment methods and examine reliability, validity and transferability." },
+{ t: "Evaluate educational approaches and interventions", p: "Examine which educational strategies improve information-evaluation capabilities.",
+  r: "Does explicit media literacy instruction improve source evaluation?|How effective is lateral reading?|Do structured fact-checking exercises improve judgement?|What roles do inquiry-based learning and argument analysis play?|Which approaches produce lasting improvements?",
+  th: "Constructivist learning.|Inquiry-based education.|Critical pedagogy.|Cognitive apprenticeship.|Transfer of learning.",
+  ev: "Controlled educational interventions.|Classroom studies.|Quasi-experimental research.|Systematic reviews and meta-analyses.|Longitudinal assessments.",
+  h: "Compare intervention design, duration, participant age, educational context and assessment quality." },
+{ t: "Investigate transfer to real-world information environments", p: "Determine whether acquired skills generalise beyond classroom tasks.",
+  r: "Do students apply source-evaluation skills to unfamiliar subjects?|Are skills retained over time?|How do digital environments affect the use of critical-thinking skills?|Does confidence correspond to actual evaluation competence?|What institutional or social factors support transfer?",
+  ev: "Follow-up studies.|Real-world information evaluation tasks.|Behavioural observations.|Longitudinal research.|Cross-context comparisons.",
+  h: "Distinguish immediate learning outcomes from sustained behavioural change." },
+{ t: "Synthesize educational effectiveness and limitations", p: "Establish what educational interventions can reasonably be expected to achieve.",
+  r: "Which interventions have the strongest empirical support?|What populations benefit most?|What skills are difficult to transfer?|How should information literacy be evaluated over time?",
+  es: "Develop a framework linking instruction, evaluation skills, critical judgement and real-world application.",
+  u: "How can critical thinking be measured consistently?|How should educational approaches adapt to generative AI?|Do short interventions produce durable improvements?|How do cultural and institutional contexts affect outcomes?" }
+],
+cx: L("Stage 1 to Stage 2: the definition of critical evaluation fixes what a valid measure must capture.|Stage 2 to Stage 3: sound measures are what allow you to compare interventions fairly.|Stage 3 to Stage 4: effects found in classrooms become hypotheses to test in everyday information environments.|Stage 4 to Stage 5: evidence on transfer and durability limits what the educational claims can honestly include."),
+sup: [["AI literacy", "Extends information evaluation to AI-generated content.", "Emerging teaching approaches and their evidence."], ["Scientific literacy", "Connects evaluating information with understanding scientific method.", "How scientific reasoning relates to source evaluation."], ["Civic education", "Places evaluation skills in the context of democratic participation.", "Programmes that link evaluation to civic roles."], ["Digital citizenship", "Adds norms and habits of online conduct alongside skills.", "How programmes address behaviour as well as skill."], ["Lifelong learning", "Considers how evaluation skills develop beyond formal schooling.", "Adult and informal learning evidence."]] };
+
+PW[5] = { k: "Power, influence and society", d: "How institutions, political interests, culture and authority influence which ideas become accepted as truth.",
+q: "How do institutional authority, social power and cultural structures influence which claims become accepted as legitimate knowledge?",
+o: "Examine how knowledge is produced, validated, circulated and contested, with particular attention to the relationship between authority, credibility, institutional structures and the social acceptance of claims.",
+i: "Sociology of knowledge.|Epistemic authority.|Institutional legitimacy.|Cultural and political influence.|Knowledge production.|Expertise and public trust.|Media institutions.|Social inequalities in knowledge recognition.|Competing claims to authority.|The relationship between evidence and legitimacy.",
+x: "A general history of political ideology.|Detailed analysis of every political institution.|The assumption that authority necessarily determines truth.|A normative political argument that substitutes for empirical and theoretical investigation.",
+pr: ["Placing the question within the sociology of knowledge", "Distinguishing truth, evidence and social acceptance", "Selecting theories of power and legitimacy to compare", "Choosing bounded cases of contested knowledge", "Guarding against reducing all knowledge to power", "Assembling the roadmap"],
+ov: L("This investigation examines how claims become recognised, legitimised and accepted as knowledge within social and institutional environments.|It moves beyond individual belief formation to investigate the social organisation of knowledge, the authority of institutions, the role of expertise and the unequal distribution of credibility.|The roadmap requires careful distinction between the truth of a claim, the evidence supporting it and the social processes through which it becomes accepted.|It should compare competing perspectives rather than assume that all knowledge is simply a product of power."),
+st: [
+{ t: "Establish the foundations of the sociology of knowledge", p: "Understand how knowledge is socially produced, organised and recognised.",
+  r: "What is the relationship between knowledge and social context?|How do institutions shape knowledge production?|How are expert and non-expert claims distinguished?|How do cultural assumptions influence the recognition of knowledge?",
+  th: "Sociology of knowledge.|Social epistemology.|Social constructionist approaches.|Epistemic authority.|Institutional theory.",
+  ev: "Foundational sociological and philosophical literature.|Institutional studies.|Historical cases of knowledge production.|Research on expert authority.",
+  h: "Compare theories of knowledge production and identify where they differ in their treatment of truth, power and social recognition." },
+{ t: "Examine institutional authority and epistemic legitimacy", p: "Investigate how institutions establish credibility and how their authority is accepted or contested.",
+  r: "How do scientific, educational, governmental and media institutions establish epistemic authority?|What makes expertise socially credible?|How does institutional trust affect the acceptance of claims?|What happens when institutional claims conflict?",
+  th: "Institutional legitimacy.|Sociology of expertise.|Epistemic trust.|Boundary work.|Sociology of scientific knowledge.",
+  ev: "Institutional case studies.|Public trust surveys.|Studies of scientific authority.|Research on expert-public communication.",
+  h: "Compare institutions across defined contexts and distinguish formal authority from perceived credibility." },
+{ t: "Examine power and the production of legitimate knowledge", p: "Investigate how political, economic and cultural structures influence which voices, claims and forms of knowledge receive recognition.",
+  r: "How do resource inequalities affect knowledge production?|How do institutions determine whose claims receive attention?|How do dominant cultural assumptions shape accepted knowledge?|What is the relationship between expertise, exclusion and credibility?",
+  th: "Foucault's approaches to power and knowledge.|Bourdieu's concepts of symbolic power and cultural capital.|Feminist epistemology.|Standpoint theory.|Epistemic injustice.",
+  ev: "Historical and institutional case studies.|Research on knowledge inequalities.|Studies of marginalised expertise.|Analysis of professional and institutional gatekeeping.",
+  h: "Use carefully bounded case studies to compare how different claims and claimants receive recognition." },
+{ t: "Examine contestation, trust and competing knowledge claims", p: "Understand how institutional knowledge is challenged and how societies negotiate competing claims.",
+  r: "How do public controversies challenge established expertise?|How does institutional distrust affect acceptance of evidence?|What distinguishes justified criticism from unsupported rejection of expertise?|How do alternative knowledge communities establish credibility?",
+  th: "Public sphere theory.|Epistemic pluralism.|Trust and legitimacy.|Science and technology studies.|Deliberative democracy.",
+  ev: "Public controversy case studies.|Institutional trust research.|Studies of expert communication.|Comparative research into knowledge disputes.",
+  h: "Compare cases in which institutional claims were accepted, contested or revised.|Avoid treating disagreement with authority as automatically irrational or automatically justified." },
+{ t: "Synthesize the relationship between power and accepted knowledge", p: "Develop an integrated explanation of how evidence, institutional authority and social power interact.",
+  r: "Does institutional power determine what is accepted, or does it influence which claims receive recognition?|How can legitimate expertise be distinguished from institutional dominance?|What mechanisms enable knowledge claims to gain or lose credibility?|What role does independent evidence play in challenging authority?",
+  es: "Develop a conceptual account distinguishing truth claims, evidential justification, institutional validation and social acceptance.",
+  u: "How can researchers investigate power without reducing all knowledge to power?|How do different societies legitimise expertise?|How does digital communication redistribute epistemic authority?|What conditions support public trust without discouraging critical scrutiny?" }
+],
+cx: L("Stage 1 to Stage 2: the theories of knowledge production from Stage 1 frame how institutional authority is analysed in Stage 2.|Stage 2 to Stage 3: once you know how institutions earn credibility, you can ask whose claims that credibility excludes.|Stage 3 to Stage 4: the patterns of recognition and exclusion explain why some knowledge claims are contested.|Stage 4 to Stage 5: the cases of acceptance and contestation test whether power or evidence better explains legitimacy."),
+sup: [["Epistemic injustice", "Deepens the analysis of who is denied credibility and why.", "Documented cases of discounted testimony and expertise."], ["Scientific controversies", "Supplies concrete disputes in which authority and evidence collide.", "Case histories of contested science."], ["Colonial knowledge systems", "Shows how historical power shaped which knowledge was recognised.", "Studies of knowledge hierarchies in colonial settings."], ["Institutional communication", "Examines how institutions present claims to the public.", "Communication strategies and their effect on trust."], ["Public expertise and democratic participation", "Considers how expert and public knowledge can be combined.", "Participatory models and their outcomes."]] };
+
+PW[6] = { k: "Explore the original question", d: "Investigate the broader relationship between the information we consume and what we believe to be true, without restricting the inquiry to one particular dimension.",
+q: "How does the information we consume shape what we believe to be true?",
+o: "Develop an integrated understanding of the relationship between information exposure, interpretation, belief formation and the evaluation of knowledge claims, identifying the cognitive, social, cultural and technological processes through which information can influence individual and collective understanding.",
+i: "Information acquisition and interpretation.|Belief formation and revision.|Knowledge, truth and epistemic justification.|Cognitive biases and selective exposure.|Media and communication environments.|Social and cultural influences.|Digital information systems.|Trust and credibility.|Competing claims and evidence evaluation.|Individual and collective understanding.",
+x: "An exhaustive technical analysis of every digital platform.|A comprehensive history of philosophy.|A detailed clinical psychology investigation.|A complete political history of propaganda.|Every possible form of misinformation.|A claim that information exposure alone determines what people believe.",
+n: "This is an interdisciplinary investigation. Its purpose is to understand the connections between the different dimensions, not to combine six separate specialist studies into one oversized project.",
+pr: ["Keeping your original question intact", "Clarifying information, belief, knowledge and truth", "Bringing psychology, communication, sociology and digital studies together", "Sequencing the stages from interpretation to collective understanding", "Linking evidence types across the disciplines", "Guarding against attributing belief to exposure alone", "Assembling the roadmap"],
+ov: L("This roadmap investigates the entire relationship between information and belief.|It is not a superficial combination of the previous six roadmaps.|Its central task is to develop an integrated explanation of how information is encountered, interpreted, evaluated, incorporated into existing beliefs and used to construct individual and collective understandings of reality.|The investigation brings together cognitive psychology, epistemology, communication theory, sociology and digital information studies.|It should begin by clarifying the conceptual relationship between information, belief, knowledge and truth.|It then examines individual interpretation, the wider social and technological environments in which information circulates, the processes through which claims acquire credibility and the conditions under which beliefs change.|The final stages should integrate these mechanisms and examine the limitations of attributing belief to information exposure alone."),
+st: [
+{ t: "Establish the conceptual relationship between information, belief, knowledge and truth", p: "Develop the conceptual foundations necessary to investigate the central question without confusing information exposure with knowledge or belief.",
+  r: "What is information, and how does it differ from knowledge?|What distinguishes belief from justified belief?|How should truth, accuracy and credibility be conceptualised?|Can a person possess accurate information without accepting it?|How do philosophical accounts of knowledge differ from psychological accounts of belief?",
+  th: "Epistemology.|Social epistemology.|Justified belief.|Pragmatic and correspondence approaches to truth.|Cognitive approaches to belief.|Information theory, where conceptually appropriate.",
+  ev: "Philosophical scholarship.|Cognitive psychology research.|Conceptual studies of information and knowledge.|Interdisciplinary work on epistemic judgement.",
+  h: "Create a conceptual map distinguishing: information encountered; information interpreted; claims evaluated; beliefs formed or reinforced; knowledge claims justified.|Identify where these processes overlap and where they must be kept separate.",
+  a: "Avoid assuming that information automatically produces belief or that a sincerely held belief constitutes knowledge." },
+{ t: "Investigate how individuals interpret and incorporate information", p: "Examine the cognitive and psychological mechanisms through which information becomes meaningful to individuals.",
+  r: "How do prior beliefs influence the interpretation of new information?|How do attention, memory and cognitive shortcuts affect evaluation?|Why do individuals interpret identical information differently?|What roles do confirmation bias and motivated reasoning play?|Under what conditions do people revise existing beliefs?",
+  th: "Cognitive information processing.|Schema theory.|Bayesian approaches to belief updating.|Confirmation bias.|Motivated reasoning.|Selective exposure.|Cognitive dissonance.",
+  ev: "Experimental cognitive psychology.|Studies of belief formation.|Research on information processing.|Longitudinal belief-change studies.|Meta-analyses.",
+  h: "Compare explanations of information interpretation and distinguish between cognitive mechanisms, individual differences and contextual influences.",
+  a: "Examine whether studies measure actual belief, subjective confidence, stated opinion or behavioural intention." },
+{ t: "Examine the social and technological environments through which information is encountered", p: "Investigate how information environments shape what people see, trust and discuss.",
+  r: "How do news media and communication systems influence issue visibility?|How do recommendation systems affect information exposure?|How do social networks influence information circulation?|How do cultural and political contexts shape information interpretation?|How does source diversity affect perceived understanding?",
+  th: "Agenda-setting and framing.|Social influence.|Network homophily.|Algorithmic gatekeeping.|Selective exposure.|Public sphere theory.|Communication ecology.",
+  ev: "Media content studies.|Digital platform audits.|Network research.|Cross-platform comparisons.|Audience surveys.|Communication experiments.",
+  h: "Distinguish between information availability, actual exposure, attention and interpretation.|Compare the roles of platform design, user choice, social networks and institutional communication.",
+  a: "Do not assume that a person's information environment is determined solely by algorithms or media institutions." },
+{ t: "Examine how information claims acquire credibility and become accepted", p: "Understand why some claims are accepted as credible knowledge while others are questioned, rejected or ignored.",
+  r: "How do individuals evaluate source credibility?|What roles do expertise and institutional trust play?|How does repeated exposure affect perceived truth?|How do group identity and social endorsement influence acceptance?|How do institutional power and cultural authority shape knowledge recognition?|What happens when competing authorities make contradictory claims?",
+  th: "Epistemic trust.|Social epistemology.|Sociology of knowledge.|Epistemic authority.|Illusory truth effect.|Social identity.|Epistemic injustice.",
+  ev: "Research on credibility judgements.|Institutional trust studies.|Misinformation experiments.|Sociology of expertise.|Historical and contemporary case studies of contested knowledge.",
+  h: "Compare individual, social and institutional explanations of credibility.|Distinguish the social acceptance of a claim from its evidential justification." },
+{ t: "Investigate how beliefs change, persist and become collectively reinforced", p: "Examine how beliefs evolve over time and how individual judgements can contribute to shared social understandings.",
+  r: "What makes people revise established beliefs?|Why do some beliefs persist despite contradictory evidence?|How do collective narratives emerge?|How does social consensus influence individual confidence?|How do corrections and alternative explanations affect belief?|What distinguishes individual belief change from broader cultural change?",
+  th: "Belief revision.|Social identity theory.|Group polarisation.|Collective memory.|Social learning.|Public opinion formation.",
+  ev: "Longitudinal research.|Experimental studies.|Public opinion surveys.|Historical case studies.|Network diffusion research.",
+  h: "Compare individual and collective processes.|Identify whether evidence demonstrates short-term opinion shifts, sustained belief revision or broader changes in public understanding." },
+{ t: "Integrate the relationship between information consumption and perceived truth", p: "Bring the previous stages together into a coherent answer to the central question.",
+  r: "Which mechanisms have the strongest explanatory evidence?|How do individual cognitive processes interact with social and technological environments?|When does information exposure support knowledge, and when might it reinforce inaccurate beliefs?|What roles do trust, evidence, identity and prior knowledge play?|What can the research establish about the influence of information on belief?|What remains beyond the explanatory reach of the available evidence?",
+  es: "Develop an integrated conceptual model:|Information environment \u2192 exposure and attention \u2192 interpretation \u2192 credibility assessment \u2192 belief formation or reinforcement \u2192 possible revision \u2192 individual and collective understanding.|This should be treated as an analytical framework, not a universally established linear causal sequence.|Explain how feedback loops, prior beliefs, social interaction and changing information environments modify each relationship.",
+  u: "Can information consumption be isolated from wider social influences?|How should researchers distinguish perceived truth from justified knowledge?|How do cultural differences affect the relationship between information and belief?|What are the long-term consequences of fragmented information environments?|How can interdisciplinary findings be integrated without oversimplifying differences between disciplines?" }
+],
+cx: L("Stage 1 to Stage 2: the distinctions drawn in Stage 1 keep you from treating exposure, interpretation and belief as the same thing when you study individual cognition.|Stage 2 to Stage 3: individual interpretation is then set inside the media, platform and network environments that determine what people meet in the first place.|Stage 3 to Stage 4: what reaches people has to be judged credible before it becomes belief, so exposure leads into the question of credibility.|Stage 4 to Stage 5: credibility judgements explain how beliefs form, and Stage 5 follows them as they persist, change and become shared.|Stage 5 to Stage 6: the individual, social and collective findings are only brought together in Stage 6, once each has been examined on its own terms."),
+sup: [["Scientific knowledge and public understanding", "Tests the integrated explanation on a domain where expert consensus exists.", "How scientific claims reach the public and how they are understood."], ["Generative AI and epistemic trust", "Considers how AI-produced content changes credibility judgements.", "Evidence on trust in AI-generated information."], ["Conspiracy beliefs", "Provides a hard case of belief persisting against evidence.", "How conspiracy beliefs form and spread."], ["Collective memory and historical narratives", "Extends Stage 5 to how shared pasts are constructed and reinforced.", "Studies of collective memory and contested histories."], ["Cross-cultural differences in knowledge evaluation", "Checks how far the integrated model generalises across cultures.", "Comparative studies of credibility and evidence."], ["The relationship between information abundance and uncertainty", "Examines whether more information increases or reduces confidence.", "Research on information overload and uncertainty."]] };
+PW[6].sk = "These subjects should remain supplementary unless the researcher explicitly expands the central scope.";
+PW[0].sk = "These topics should only be included where they contribute directly to the central question.";
+
+// ---------------- demo logic ----------------
+var snip = function (s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); n = n || 44; return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
+var intentOf = function (p) { var it = { centralQuestion: p.q, intendedOutcome: p.o, included: L(p.i), excluded: L(p.x) }; if (p.n) it.note = p.n; return it; };
+var roadmapOf = function (p) {
+  var last = p.st[p.st.length - 1];
+  var stages = p.st.map(function (s) {
+    var o = { t: s.t, p: s.p, r: L(s.r) };
+    if (s.th) o.th = L(s.th); if (s.tn) o.tn = s.tn; if (s.ev) o.ev = L(s.ev); if (s.h) o.h = L(s.h); if (s.a) o.a = s.a; if (s.es) o.es = L(s.es);
+    return o;
+  });
+  var sn = L(p.x).map(function (x) { return "Outside the scope: " + x; });
+  sn.push("To widen the scope deliberately, add an excluded area only when a finding in the essential stages cannot be interpreted without it, and record why you did so.");
+  if (p.n) sn.push(p.n);
+  var sy = ["Return to the central question and state, in your own words, what each stage established.", "Build a comparison table: each claim or mechanism, the strongest supporting evidence, the quality of that evidence and the main counter-evidence.", "Separate what the evidence shows causally from what it shows only as association.", "Keep the unresolved questions visible and say which of your conclusions they limit.", "Use the synthesis described in the final stage as your target, then write the argument yourself. Illumiten does not draft your final argument or conclusions."];
+  return { ov: p.ov, stages: stages, cx: p.cx, sup: p.sup.map(function (s) { return { t: s[0], c: s[1], i: s[2] }; }), supnote: p.sk, unr: L(last.u), sn: sn, sy: sy };
+};
+var byAnswer = function (a) { for (var i = 0; i < PW.length; i++) if (PW[i].k === a) return i; return 6; };
+var byQuestion = function (q) { for (var i = 0; i < PW.length; i++) if (PW[i].q === q) return i; return 6; };
+var TOPICS = [[/psycholog|bias|cogniti|memory/i, 0], [/algorithm|platform|social media|recommend|feed/i, 2], [/news|journalis|framing|media coverage|press/i, 1], [/misinformation|fake|false|disinformation/i, 3], [/educat|school|literacy|teach|critical thinking/i, 4], [/power|institution|authority|legitim/i, 5], [/original|broad|whole|everything|interdisciplin/i, 6]];
+var SWITCH = /different|instead|change the (central )?question|new subject|switch|rather than|focus on/i;
+var targetOf = function (ins, cur) { for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][0].test(ins) && TOPICS[i][1] !== cur) return TOPICS[i][1]; return cur === 6 ? 0 : 6; };
+
+window.IllumitenSteps = function (act, b) {
+  if (act === "clarify") {
+    if (b.mode === "rephrase") return { title: "Reading your wording", sub: "Your wording: " + snip(b.rephrase), steps: ["Reading your wording", "Checking it against your chosen direction", "Keeping your meaning and rebuilding the scope around it", "Updating what is included and excluded"] };
+    if (b.mode === "more") return { title: "Looking for a follow-up", sub: "Your question is still being sharpened", steps: ["Reviewing what is still open", "Looking for the most useful follow-up", "Preparing your next question"] };
+    if (!b.turns || !b.turns.length) return { title: "Reading your question", sub: snip(b.topic, 60), steps: ["Reading your question", "Separating its key concepts: information, belief and truth", "Mapping the disciplines it could belong to", "Finding where the interpretations diverge", "Preparing directions for you to choose from"] };
+    var a = b.turns[b.turns.length - 1].answer, i = byAnswer(a), p = PW[i], own = p.k !== a;
+    if (i === 6) return { title: "Shaping your investigation", sub: own ? "Your own direction: " + snip(a) : "Direction: the original question", steps: [own ? "Reading your own direction: " + snip(a, 38) : "Keeping your original question intact", "Defining an intended outcome across disciplines", "Deciding what is included", "Deciding what stays out of scope", "Checking the scope stays interdisciplinary"] };
+    return { title: "Shaping your investigation", sub: "Direction: " + p.k, steps: ["Reading your chosen direction: " + p.k, "Framing a central question for it", "Defining the intended outcome", "Deciding what is included", "Deciding what stays out of scope"] };
+  }
+  if (act === "roadmap") {
+    var q = b.intent.centralQuestion, pw = PW[byQuestion(q)];
+    if (b.changed) return { title: "Rebuilding for your new question", sub: snip(q, 70), steps: ["Starting from your new central question", "Rebuilding the scope boundaries", "Re-planning the stages around the new question", "Matching evidence and methods to the new stages", "Checking the roadmap against the new scope", "Assembling the roadmap"] };
+    return { title: "Building your roadmap", sub: pw.k, steps: pw.pr };
+  }
+  var s = snip(b.instruction, 40);
+  if (SWITCH.test(b.instruction)) return { title: "Checking your central question", sub: 'Request: "' + snip(b.instruction, 60) + '"', steps: ['Reading your request: "' + s + '"', "Comparing it with the approved central question", "Testing whether the question itself would change", "Drafting a proposed new central question", "Working out what would enter or leave the scope"] };
+  return { title: "Reviewing your change", sub: 'Request: "' + snip(b.instruction, 60) + '"', steps: ['Reading your request: "' + s + '"', "Checking it against your approved central question", "Working out which stages it affects", "Rewriting the affected stages", "Re-checking the scope boundaries", "Reassembling the roadmap"] };
+};
+
+var real = window.fetch;
+window.fetch = function (url, opts) {
+  if (String(url).indexOf("mock://") !== 0) return real.apply(this, arguments);
+  var b = JSON.parse(opts.body), out, plan = window.IllumitenSteps(b.action, b);
+  if (b.action === "clarify") {
+    if (b.mode === "more" || !b.turns || !b.turns.length) out = Object.assign({}, CLARIFY, { options: PW.map(function (p) { return { t: p.k, d: p.d }; }) });
+    else { var it = intentOf(PW[byAnswer(b.turns[b.turns.length - 1].answer)]); if (b.mode === "rephrase") it.centralQuestion = b.rephrase; out = Object.assign({ type: "summary" }, it); }
+  } else if (b.action === "roadmap") {
+    out = roadmapOf(PW[byQuestion(b.intent.centralQuestion)]);
+  } else {
+    var cur = byQuestion(b.intent.centralQuestion);
+    if (SWITCH.test(b.instruction)) { var t = targetOf(b.instruction, cur); out = { type: "question_change", explanation: "Your request moves the investigation from \u201C" + PW[cur].k + "\u201D toward \u201C" + PW[t].k + "\u201D, so the central question would change.", proposedIntent: intentOf(PW[t]) }; }
+    else { var rm = roadmapOf(PW[cur]); rm.rv = snip(b.instruction, 90); out = { type: "roadmap", intent: intentOf(PW[cur]), roadmap: rm }; }
+  }
+  var left = (window.__left = Math.max(0, (window.__left == null ? 5 : window.__left) - 1));
+  return new Promise(function (res) { setTimeout(function () { res(new Response(JSON.stringify({ ok: true, data: out, remaining: left }), { status: 200 })); }, plan.steps.length * 1700 + 700); });
+};
+
+
 })();
 </script>
 <script>(function(){
@@ -342,21 +657,22 @@ if(c&&c.id!==id){c.classList.add("leave");setTimeout(function(){if(t===tk)go()},
 function stag(b){b.classList.add("stag");[].forEach.call(b.children,function(c,i){c.style.setProperty("--i",i)})}
 var PROC={clarify:["Reading your question","Finding the central intent","Checking what is still unclear","Preparing the next step"],roadmap:["Fixing the central question","Applying your scope boundaries","Ordering topics so each prepares the next","Defining evidence and methods","Noting disputes and unknowns","Writing the roadmap"],revise:["Reading your requested change","Checking whether the central question changes","Rewriting the roadmap"]},pt=null;
 function stopProc(){clearTimeout(pt);document.body.classList.remove("thinking")}
-function startProc(a){var st=PROC[a],ol=$("proc"),i=0;stopProc();clr(ol);document.body.classList.add("thinking");
-function add(){var li=el("li",st[i]);li.className="on";ol.appendChild(li);if(ol.children[i-1])ol.children[i-1].className="done";i++;if(i<st.length)pt=setTimeout(add,a==="clarify"?1500:3200)}
+function startProc(a,pl){var plan=window.IllumitenSteps?window.IllumitenSteps(a,pl):null,st=plan?plan.steps:PROC[a],ol=$("proc"),i=0;stopProc();clr(ol);document.body.classList.add("thinking");
+$("wait-title").textContent=plan?plan.title:"Working on it";$("wait-sub").textContent=plan?plan.sub||"":"";
+function add(){var li=el("li",st[i]);li.className="on";ol.appendChild(li);if(ol.children[i-1])ol.children[i-1].className="done";i++;if(i<st.length)pt=setTimeout(add,plan?1700:(a==="clarify"?1500:3200))}
 add();scr("s-wait")}
 function route(){var h=location.hash.slice(1);if(h==="privacy"||h==="terms"){view(h);return}var t=h&&$(h);if(t&&$("v-home").contains(t))cur="home";view(cur);if(t&&cur==="home")t.scrollIntoView()}
 window.addEventListener("hashchange",route);
 function err(m,c,r){$("err-msg").textContent=(m||"Something went wrong.")+(c?" (code: "+c+")":"");retry=r;$("err").hidden=false}
 $("err-retry").addEventListener("click",function(){if(retry)retry()});
-function call(act,pl,ok,back){$("err").hidden=true;view("tool");startProc(act);
+function call(act,pl,ok,back){$("err").hidden=true;view("tool");startProc(act,(function(){var q={action:act};for(var k in pl)q[k]=pl[k];return q})());
 var b={action:act};for(var k in pl)b[k]=pl[k];var again=function(){call(act,pl,ok,back)};
 fetch(window.ILLUMITEN_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){stopProc();
 if(j&&j.ok){if(typeof j.remaining==="number"){$("left").textContent=j.remaining;$("left-wrap").hidden=false}ok(j.data)}else{scr(back);err(j&&j.message,j&&j.code,again)}
 }).catch(function(){stopProc();scr(back);err("Could not reach the server. Check your connection and try again.","network",again)})}
-function drawIntent(b,it){clr(b);b.appendChild(el("h3","Central question"));b.appendChild(el("p",it.centralQuestion,"big"));b.appendChild(el("h3","Intended outcome"));b.appendChild(el("p",it.intendedOutcome));lst(b,"Included",it.included,"h3");b.appendChild(el("h3","Not included"));var u=el("ul");it.excluded.forEach(function(x){u.appendChild(el("li",x.topic+": "+x.reason))});b.appendChild(u);stag(b)}
+function drawIntent(b,it){clr(b);b.appendChild(el("h3","Central question"));b.appendChild(el("p",it.centralQuestion,"big"));b.appendChild(el("h3","Intended outcome"));b.appendChild(el("p",it.intendedOutcome));lst(b,"Included",it.included,"h3");b.appendChild(el("h3","Not included"));var u=el("ul");it.excluded.forEach(function(x){u.appendChild(el("li",typeof x==="string"?x:x.topic+": "+x.reason))});b.appendChild(u);if(it.note)b.appendChild(el("p",it.note,"mute"));stag(b)}
 function topic(t){var d=el("details",null,"topic");d.appendChild(el("summary",t.title));d.appendChild(el("h4","What it contributes"));d.appendChild(el("p",t.contribution));lst(d,"What to investigate",t.investigate);lst(d,"Evidence to look for",t.evidence);lst(d,"How to investigate it",t.methods);lst(d,"Uncertainties and disputes",t.uncertainty);return d}
-function drawRoadmap(b,r,open){clr(b);b.appendChild(el("h3","Overview"));b.appendChild(el("p",r.overview));b.appendChild(el("h3","Essential roadmap"));
+function drawRoadmapLegacy(b,r,open){clr(b);b.appendChild(el("h3","Overview"));b.appendChild(el("p",r.overview));b.appendChild(el("h3","Essential roadmap"));
 r.stages.forEach(function(s,i){var d=el("details",null,"stage");if(open&&i===0)d.open=true;d.appendChild(el("summary","Stage "+(i+1)+": "+s.title));d.appendChild(el("p",s.purpose,"mute"));s.topics.forEach(function(t){d.appendChild(topic(t))});b.appendChild(d)});
 if(r.supplementary.length){b.appendChild(el("h3","Supplementary topics"));var d=el("details",null,"stage");d.appendChild(el("summary","Show supplementary topics"));r.supplementary.forEach(function(t){d.appendChild(topic(t))});b.appendChild(d)}
 lst(b,"Disputes and unresolved questions",r.disputes,"h3");lst(b,"Scope notes",r.scopeNotes,"h3")}
@@ -364,21 +680,36 @@ lst(b,"Disputes and unresolved questions",r.disputes,"h3");lst(b,"Scope notes",r
 function ask(mode,reph,back,turns){call("clarify",{topic:S.topic,turns:turns,mode:mode,rephrase:reph||""},function(d){S.turns=turns;if(d.type==="question")question(d);else intent(d)},back)}
 $("start-form").addEventListener("submit",function(e){e.preventDefault();var t=$("topic").value.trim();if(!t)return;S={topic:t,turns:[]};ask("normal","","s-fail",[])});
 function question(d){S.q=d;$("q-why").textContent=d.why;$("q-text").textContent=d.question;var box=$("q-options");clr(box);
-d.options.concat(["Other"]).forEach(function(o,i){var ot=i===d.options.length,l=el("label",null,"opt"),r=document.createElement("input");r.type="radio";r.name="opt";r.value=ot?"__o__":o;l.appendChild(r);l.appendChild(el("span",ot?"Other (type your answer below)":o));box.appendChild(l)});
+d.options.concat(["Other"]).forEach(function(o,i){var ot=i===d.options.length,t=typeof o==="string"?o:o.t,l=el("label",null,"opt"),r=document.createElement("input"),sp=el("span");r.type="radio";r.name="opt";r.value=ot?"__o__":t;l.appendChild(r);if(ot)sp.textContent="Other (type your answer below)";else{sp.appendChild(el("strong",t));if(o.d)sp.appendChild(el("span",o.d,"od"))}l.appendChild(sp);box.appendChild(l)});
 $("q-other").value="";$("q-note").textContent="";scr("s-clarify")}
 $("q-other").addEventListener("input",function(){var r=document.querySelector("input[name=opt][value=__o__]");if(r)r.checked=true});
 $("q-form").addEventListener("submit",function(e){e.preventDefault();var s=document.querySelector("input[name=opt]:checked");if(!s){$("q-note").textContent="Select one option to continue.";return}
 var a=s.value==="__o__"?$("q-other").value.trim():s.value;if(!a){$("q-note").textContent="Type your answer in the box to continue.";return}
 ask("normal","","s-clarify",S.turns.concat([{question:S.q.question,answer:a.slice(0,300)}]))});
-function intent(d){S.intent={centralQuestion:d.centralQuestion,intendedOutcome:d.intendedOutcome,included:d.included,excluded:d.excluded};drawIntent($("c-intent"),S.intent);$("c-rephrase-box").hidden=true;scr("s-confirm")}
+function intent(d){S.intent={centralQuestion:d.centralQuestion,intendedOutcome:d.intendedOutcome,included:d.included,excluded:d.excluded,note:d.note};drawIntent($("c-intent"),S.intent);$("c-rephrase-box").hidden=true;scr("s-confirm")}
 $("c-proceed").addEventListener("click",function(){call("roadmap",{intent:S.intent},showRm,"s-confirm")});
 $("c-more").addEventListener("click",function(){ask("more","","s-confirm",S.turns)});
 $("c-rephrase").addEventListener("click",function(){$("c-rephrase-box").hidden=false;$("c-rephrase-text").value=S.intent.centralQuestion;$("c-rephrase-text").focus()});
 $("c-rephrase-go").addEventListener("click",function(){var t=$("c-rephrase-text").value.trim();if(t)ask("rephrase",t,"s-confirm",S.turns)});
+function drawRoadmap(b,r,open){if(!(r.stages&&r.stages[0]&&r.stages[0].r)){drawRoadmapLegacy(b,r,open);return}
+clr(b);if(r.rv)b.appendChild(el("p","Revised for: "+r.rv,"mute"));
+b.appendChild(el("h3","Overview"));r.ov.forEach(function(t){b.appendChild(el("p",t))});
+b.appendChild(el("h3","Essential roadmap"));
+r.stages.forEach(function(s,i){var d=el("details",null,"stage");if(open&&i===0)d.open=true;d.appendChild(el("summary","Stage "+(i+1)+": "+s.t));
+d.appendChild(el("h4","Purpose and contribution"));d.appendChild(el("p",s.p));
+lst(d,"Research questions",s.r);lst(d,"Key concepts and theories",s.th);if(s.tn)d.appendChild(el("p",s.tn,"mute"));
+lst(d,"Evidence to look for",s.ev);lst(d,"How to investigate",s.h);
+if(s.a){d.appendChild(el("h4","Analytical considerations"));d.appendChild(el("p",s.a))}
+if(s.es){d.appendChild(el("h4","Expected synthesis"));s.es.forEach(function(t){d.appendChild(el("p",t))})}
+b.appendChild(d)});
+lst(b,"Cross-stage connections",r.cx,"h3");
+b.appendChild(el("h3","Supplementary topics"));b.appendChild(el("p",r.supnote||"Useful for a fuller picture, but not essential to answering the central question.","mute"));
+r.sup.forEach(function(s){var d=el("details",null,"topic");d.appendChild(el("summary",s.t));d.appendChild(el("h4","What it contributes"));d.appendChild(el("p",s.c));d.appendChild(el("h4","What to investigate"));d.appendChild(el("p",s.i));d.appendChild(el("h4","Why it is supplementary"));d.appendChild(el("p","Relevant to the wider picture, but not required to answer the central question. Include it only if it directly supports your argument, or if you deliberately expand your scope."));b.appendChild(d)});
+lst(b,"Disputes and unresolved questions",r.unr,"h3");lst(b,"Scope notes",r.sn,"h3");lst(b,"Research synthesis",r.sy,"h3")}
 function showRm(d){S.rm=d;drawIntent($("r-intent"),S.intent);drawRoadmap($("r-body"),d,true);$("r-instr").value="";scr("s-roadmap")}
 $("r-form").addEventListener("submit",function(e){e.preventDefault();var s=$("r-instr").value.trim();if(!s)return;
 call("revise",{intent:S.intent,roadmap:S.rm,instruction:s},function(d){if(d.type==="question_change"){S.prop=d.proposedIntent;$("ch-why").textContent=d.explanation;$("ch-old").textContent=S.intent.centralQuestion;drawIntent($("ch-new"),S.prop);scr("s-change")}else{S.intent=d.intent;showRm(d.roadmap)}},"s-roadmap")});
-$("ch-confirm").addEventListener("click",function(){call("roadmap",{intent:S.prop},function(d){S.intent=S.prop;showRm(d)},"s-change")});
+$("ch-confirm").addEventListener("click",function(){call("roadmap",{intent:S.prop,changed:true},function(d){S.intent=S.prop;showRm(d)},"s-change")});
 $("ch-cancel").addEventListener("click",function(){$("err").hidden=true;scr("s-roadmap")});
 $("r-new").addEventListener("click",function(){if(!confirm("Start over? Your current roadmap will be cleared."))return;S={topic:"",turns:[]};$("topic").value="";view("home")});
 $("leave").addEventListener("click",function(e){e.preventDefault();view("home")});
